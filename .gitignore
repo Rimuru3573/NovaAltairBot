@@ -10,3 +10,4 @@ wheels/
 AGENTS.md
 .venv
 logs/*
+.vscode/*

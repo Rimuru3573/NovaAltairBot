@@ -143,3 +143,68 @@ def get_back_kb() -> InlineKeyboardMarkup:
     keyboard.row(InlineKeyboardButton(text=" Назад", callback_data="back_main_page", style="danger", icon_custom_emoji_id="5229079956545377277"))
 
     return keyboard.as_markup()
+
+
+
+# ADMIN KEYBOARDS:
+def admin_kb() -> InlineKeyboardMarkup:
+    keyboard = InlineKeyboardBuilder()
+
+    keyboard.row(InlineKeyboardButton(text=" Все пользователи", callback_data="adm_all_users", style="primary", icon_custom_emoji_id="5258513401784573443"))
+    keyboard.row(InlineKeyboardButton(text=" Найти пользователя", callback_data="adm_get_user", style="primary", icon_custom_emoji_id="5258513401784573443"))
+    keyboard.row(InlineKeyboardButton(text=" Назад", callback_data="get_profile", style="danger", icon_custom_emoji_id="5229079956545377277"))
+
+    return keyboard.as_markup()
+
+def get_all_users_kb(page: int, has_next: bool, users: list[UserOut]) -> InlineKeyboardMarkup:
+    keyboard = InlineKeyboardBuilder()
+
+    for user in users:
+        keyboard.row(InlineKeyboardButton(text=f"{user.id}. {user.first_name}, {user.telegram_username}", callback_data=f"current:{user.username}", style="primary"))
+
+    buttons = []
+    if page > 0:
+        buttons.append(InlineKeyboardButton(text=" Назад", callback_data=f"adm_users:{page - 1}", style="primary", icon_custom_emoji_id="5454404927419877032"))
+    if has_next:
+        buttons.append(InlineKeyboardButton(text=" Вперед", callback_data=f"adm_users:{page + 1}", style="primary", icon_custom_emoji_id="5456119091817384146"))
+    keyboard.row(*buttons)
+    keyboard.row(InlineKeyboardButton(text=" Назад", callback_data="admin_panel", style="danger", icon_custom_emoji_id="5229079956545377277"))
+
+    return keyboard.as_markup()
+
+def get_current_user_kb(username: str, telegram_username: str) -> InlineKeyboardMarkup:
+    keyboard = InlineKeyboardBuilder()
+
+    keyboard.row(InlineKeyboardButton(text="Выдать", callback_data=f"add_adm:{username}", style="primary", icon_custom_emoji_id="5260730055880876557"),
+                 InlineKeyboardButton(text="Продлить", callback_data=f"extend_adm:{username}", style="primary", icon_custom_emoji_id="5260730055880876557"))
+    keyboard.row(InlineKeyboardButton(text=" Написать", url=f"https://t.me/{telegram_username}", style="primary", icon_custom_emoji_id="5258513401784573443"))
+    keyboard.row(InlineKeyboardButton(text=" Перевыпустить", callback_data=f"adm_reload:{username}", style="danger", icon_custom_emoji_id="5877410604225924969"))
+    keyboard.row(InlineKeyboardButton(text="Удалить db", callback_data=f"adm_remove_db:{username}", style="danger", icon_custom_emoji_id="5879896690210639947"),
+                 InlineKeyboardButton(text="Удалить 3xui", callback_data=f"adm_remove_3xui:{username}", style="danger", icon_custom_emoji_id="5879896690210639947"))    
+    keyboard.row(InlineKeyboardButton(text=" Назад", callback_data="adm_all_users", style="danger", icon_custom_emoji_id="5229079956545377277"))
+    
+    return keyboard.as_markup()
+
+def adm_rate_kb(flag: str, username: str) -> InlineKeyboardMarkup:
+    keyboard = InlineKeyboardBuilder()
+
+    keyboard.row(InlineKeyboardButton(text=" 7 дней", callback_data=f"adm_{flag}_7:{username}", style="primary", icon_custom_emoji_id="5778605968208170641"))
+    keyboard.row(InlineKeyboardButton(text=" 14 дней", callback_data=f"adm_{flag}_14:{username}", style="primary", icon_custom_emoji_id="5778605968208170641"))
+    keyboard.row(InlineKeyboardButton(text=" 30 дней", callback_data=f"adm_{flag}_30:{username}", style="primary", icon_custom_emoji_id="5778605968208170641"))
+    keyboard.row(InlineKeyboardButton(text=" 60 дней", callback_data=f"adm_{flag}_60:{username}", style="primary", icon_custom_emoji_id="5778605968208170641"))
+    keyboard.row(InlineKeyboardButton(text=" 120 дней", callback_data=f"adm_{flag}_120:{username}", style="primary", icon_custom_emoji_id="5778605968208170641"))
+    keyboard.row(InlineKeyboardButton(text=" 180 дней", callback_data=f"adm_{flag}_180:{username}", style="primary", icon_custom_emoji_id="5778605968208170641"))
+    keyboard.row(InlineKeyboardButton(text=" 360 дней", callback_data=f"adm_{flag}_360:{username}", style="primary", icon_custom_emoji_id="5778605968208170641"))
+    keyboard.row(InlineKeyboardButton(text=" Навсегда", callback_data=f"adm_{flag}_0:{username}", style="primary", icon_custom_emoji_id="5778605968208170641"))
+
+    keyboard.row(InlineKeyboardButton(text=" Назад", callback_data=f"current:{username}", style="danger", icon_custom_emoji_id="5229079956545377277"))
+    
+    return keyboard.as_markup()
+
+def adm_back_kb(username: str) -> InlineKeyboardMarkup:
+    keyboard = InlineKeyboardBuilder()
+
+    keyboard.row(InlineKeyboardButton(text=" Вернуться", callback_data=f"current:{username}", style="primary", icon_custom_emoji_id="5229079956545377277"))
+    keyboard.row(InlineKeyboardButton(text=" Назад", callback_data="adm_all_users", style="danger", icon_custom_emoji_id="5229079956545377277"))
+
+    return keyboard.as_markup()

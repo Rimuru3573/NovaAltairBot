@@ -1,7 +1,7 @@
 import aiohttp
 from typing import Optional
 from novaaltairbot.api.schemas import (
-    UserIn, UserInUsername, UserOut, Key, NewKeyIn
+    KeyExtend, KeyRemoveIn, UserIn, UserInUsername, UserOut, Key, NewKeyIn
 )
 from novaaltairbot.errors import (
     NameException, XuiNameException, XuiException, KeyNotFound, TelegramIdAlreadyExists, DbAddException, UserNotFound, CustomException
@@ -48,6 +48,21 @@ class NovaAltairApi():
             elif response.status == 400:
                 raise DbAddException()
             else: raise CustomException()
+
+    async def extend_key(self, key: KeyExtend) -> Key:
+        async with self.session.post("/user/key/extend", json=key.model_dump()) as response:
+            if response.status == 201:
+                data = await response.json()
+                return Key(**data)
+            elif response.status == 409:
+                raise XuiNameException()
+            elif response.status == 500:
+                raise XuiException()
+            elif response.status == 400:
+                raise DbAddException()
+            else: raise CustomException()            
+
+    
 
     async def reload_key(self, new_key: NewKeyIn) -> Key:
         async with self.session.post("/user/key/reload", json=new_key.model_dump()) as response:
@@ -140,3 +155,16 @@ class NovaAltairApi():
     #         if response.status == 200:
     #             return
     #         else: raise CustomException()
+
+
+    # ADMIN API
+    async def get_all_users(self, limit: int, page: int) -> list[UserOut]:
+        async with self.session.get(f"/admin/users/{limit}/{page}") as response:
+            if response.status == 200:
+                data = await response.json()
+                return [UserOut(**user) for user in data]
+            else: raise CustomException()
+
+    async def delete_key(self, key: KeyRemoveIn):
+        async with self.session.post("/user/key/remove", json=key.model_dump()) as response:
+            pass

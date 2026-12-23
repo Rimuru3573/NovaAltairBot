@@ -1,3 +1,6 @@
+from novaaltairbot.api.schemas import Key, UserOut
+
+
 LEXICON = {
     "start_msg": "<b>Главное меню</b>\n<i>NovaAltairVpn</i> - главное простота.",
     "plug": "Упс, эта функция еще не добавлена, но совсем скоро реализуется!",
@@ -33,6 +36,11 @@ LEXICON = {
         '<tg-emoji emoji-id="5357069174512303778">✅</tg-emoji> Занято мест: {hwid} из {limit_hwid}\n\n'
         'Чтобы удалить устройства нажмите <b>перевыпуск</b>. Осторожно, это удалит все подключенные устройствам и заменит нынешнюю ссылку на новую.'
         ),
+
+
+    "all_users": (
+        '<tg-emoji emoji-id="5258513401784573443">👥</tg-emoji> Всего пользователей: <b>{count}</b>\n'
+    )
 }
 
 
@@ -60,5 +68,22 @@ def get_profile(name: str, username: str, referrals: str, payment_id: str | None
     text += f'<tg-emoji emoji-id="5258513401784573443">👥</tg-emoji> Приглашено: <b>{referrals}</b>\n'
     if payment_id:
         text += f'<tg-emoji emoji-id="5283232570660634549">👛</tg-emoji> Payment id: <code>{payment_id}</code>'
+
+    return text
+
+
+def current_user(user: UserOut, key: Key, hwid: int, hwid_limit: int) -> str:
+    text  = f'<tg-emoji emoji-id="5258513401784573443">👥</tg-emoji> Пользователь: <code>{user.username}</code>\n'
+    text += f'<tg-emoji emoji-id="5936017305585586269">🪪</tg-emoji> Имя: <b>{user.first_name}</b>\n'
+    text += f'<tg-emoji emoji-id="5936017305585586269">🪪</tg-emoji> Username: @{user.telegram_username}\n'
+    text += f'<tg-emoji emoji-id="5936017305585586269">🪪</tg-emoji> Is_new: <code>{user.is_new}</code>\n\n'
+
+    if key:
+        text += f'<tg-emoji emoji-id="5260730055880876557">🔗</tg-emoji> Подписка {key.email}\n'
+        text += f'<tg-emoji emoji-id="5778605968208170641">🗓️</tg-emoji> Активна до: <b>{key.expiry_time}</b>\n'
+        text += f'<tg-emoji emoji-id="5258508428212445001">🎮</tg-emoji> Устройств: <b>{hwid}</b> из <b>{hwid_limit}</b>'
+        text += f'<tg-emoji emoji-id="5260730055880876557">🔗</tg-emoji> Ссылка: <code>{key.sub_link}</code>'
+        text += f'<tg-emoji emoji-id="5283232570660634549">👛</tg-emoji> Payment id: <code>{key.payment_id}</code>'
+    else: text += '<tg-emoji emoji-id="5260730055880876557">🔗</tg-emoji> Нету активной подписки'
 
     return text

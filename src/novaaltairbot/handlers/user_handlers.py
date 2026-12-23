@@ -52,7 +52,11 @@ async def start(msg: Message, command: CommandObject, api: NovaAltairApi):
     except UserNotFound:
         txt = LEXICON["first_msg"].format(username=username, password=password)
         await msg.answer(txt, parse_mode="HTML", reply_markup=get_agreement_kb())
-    user = UserIn(username=username, password=password, referred_by_user=referred_user)
+    user = UserIn(username=username,
+                  password=password,
+                  referred_by_user=referred_user,
+                  first_name=msg.from_user.first_name,
+                  telegram_username=msg.from_user.username)
     db_user = await api.new_user(user)
 
 
